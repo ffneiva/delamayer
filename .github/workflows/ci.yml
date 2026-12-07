@@ -179,8 +179,11 @@ jobs:
             dist/rating/index.html \
             dist/imovel/index.html \
             dist/politica-de-privacidade/index.html \
+            dist/guias/index.html \
+            dist/limpa-nome-judicial/index.html \
             dist/sitemap.xml \
             dist/llms.txt \
+            dist/llms-full.txt \
             dist/robots.txt \
             dist/site.webmanifest \
             dist/og.png \
