@@ -195,7 +195,18 @@ describe('trilha de navegação', () => {
       const itens = trilha?.itemListElement as { item: string }[]
 
       expect(itens[0].item).toBe(`${BUSINESS.url}/`)
-      expect(itens[1].item).toBe(canonicalFor(rota))
+      expect(itens.at(-1)?.item).toBe(canonicalFor(rota))
+    }
+  })
+
+  it('os guias passam por /guias, como a trilha que a página mostra', () => {
+    for (const rota of ROUTES.filter((r) => r.grupo === 'guia')) {
+      const trilha = grafo(rota.path).find((no) => no['@type'] === 'BreadcrumbList')
+      const itens = trilha?.itemListElement as { item: string }[]
+      expect(
+        itens.map((i) => i.item),
+        rota.path,
+      ).toEqual([`${BUSINESS.url}/`, `${BUSINESS.url}/guias`, canonicalFor(rota)])
     }
   })
 })

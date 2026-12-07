@@ -10,15 +10,18 @@ import { useRouteAnnounce } from '@/hooks/useRouteAnnounce'
 import { useRouteMeta } from '@/hooks/useRouteMeta'
 import { scrollToSection, useSmoothScroll } from '@/hooks/useSmoothScroll'
 import { perguntasDa } from '@/lib/business'
+import { guiaDe } from '@/lib/guias/indice'
 import { iniciarRastro } from '@/lib/rastro'
 import { routeFor } from '@/lib/routes'
 import { Bacen } from '@/pages/Bacen'
 import { Diagnostico } from '@/pages/Diagnostico'
 import { Formulario } from '@/pages/Formulario'
+import { Guias } from '@/pages/Guias'
 import { Imovel } from '@/pages/Imovel'
 import { LimparNome } from '@/pages/LimparNome'
 import { NaoEncontrada } from '@/pages/NaoEncontrada'
 import { NomeSujo } from '@/pages/NomeSujo'
+import { PaginaGuia } from '@/pages/PaginaGuia'
 import { Privacy } from '@/pages/Privacy'
 import { Rating } from '@/pages/Rating'
 import { DiagnosticoCta } from '@/sections/DiagnosticoCta'
@@ -67,6 +70,7 @@ export default function App() {
   const { path, navigate } = usePath()
   const route = routeFor(path)
   const isHome = route.path === '/'
+  const guia = guiaDe(route.path)
 
   useRouteMeta(route)
   useSmoothScroll()
@@ -147,6 +151,9 @@ export default function App() {
         {route.path === '/limpar-nome' && <LimparNome onNavigate={navigate} />}
         {route.path === '/nome-sujo' && <NomeSujo onNavigate={navigate} />}
         {route.path === '/bacen' && <Bacen onNavigate={navigate} />}
+        {route.path === '/guias' && <Guias onNavigate={navigate} />}
+        {/* `key` pela rota: de um guia para outro, o estado do texto recomeça. */}
+        {guia && <PaginaGuia key={guia.path} guia={guia} onNavigate={navigate} />}
         {route.path === '/politica-de-privacidade' && <Privacy onNavigate={navigate} />}
         {route.path === '/404' && <NaoEncontrada onNavigate={navigate} />}
 

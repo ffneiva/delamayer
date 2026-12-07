@@ -4,8 +4,10 @@ import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import './index.css'
 import { iniciarAnalytics } from './lib/analytics'
+import { carregarGuia } from './lib/guias/carregar'
 import { iniciarObservabilidade, medirWebVitals } from './lib/observability'
 import { iniciarPixel } from './lib/pixel'
+import { routeFor } from './lib/routes'
 
 // O JSON-LD não é montado aqui: um plugin do Vite (ver vite.config.ts) o gera a
 // partir de src/lib/seo.ts e o grava direto no HTML durante o build, para que o
@@ -24,8 +26,18 @@ const app = (
 // prerender.mjs): a hidratação reaproveita esse HTML em vez de redesenhar a
 // página, o que manteria a cortina do preloader recomeçando no meio. No modo de
 // desenvolvimento o `#root` vem vazio e a montagem é a de sempre.
-if (raiz.hasChildNodes()) hydrateRoot(raiz, app)
-else createRoot(raiz).render(app)
+//
+// Num guia, o texto vem num chunk separado (ver lib/guias/carregar.ts). A
+// hidratação espera por ele para a primeira renderização sair igual ao HTML;
+// enquanto isso o HTML pré-renderizado já está na tela. Se o chunk falhar, a
+// página monta do mesmo jeito e o guia tenta de novo sozinho.
+const montar = () => {
+  if (raiz.hasChildNodes()) hydrateRoot(raiz, app)
+  else createRoot(raiz).render(app)
+}
+carregarGuia(routeFor(window.location.pathname).path)
+  .catch((erro) => console.error('guia não carregou', erro))
+  .finally(montar)
 
 /**
  * Telemetria depois do primeiro render, e nunca antes.

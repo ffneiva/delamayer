@@ -4,7 +4,7 @@ import { useEstadoAtual } from '@/hooks/useRelogio'
 import { registrarConversaoWhatsApp } from '@/lib/analytics'
 import { BUSINESS, SERVICOS_NUCLEO } from '@/lib/business'
 import { linkWhatsApp } from '@/lib/diagnostico'
-import { ROUTES } from '@/lib/routes'
+import { ROTAS_PRINCIPAIS } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { Magnetic } from './Magnetic'
@@ -293,7 +293,7 @@ export function Nav({ onSection, onNavigate, path }: Props) {
                   um clique, e continuam sendo links que o robô segue. */}
               <nav aria-label="Páginas" className="mt-8 border-t border-edge pt-6">
                 <ul className="flex flex-wrap gap-x-7 gap-y-3">
-                  {ROUTES.filter((r) => r.path !== '/').map((rota) => (
+                  {ROTAS_PRINCIPAIS.filter((r) => r.path !== '/').map((rota) => (
                     <li key={rota.path}>
                       <a
                         href={rota.path}
