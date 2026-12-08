@@ -1,4 +1,5 @@
 import { BUSINESS } from './business.ts'
+import { GUIAS } from './guias/indice.ts'
 
 /**
  * As rotas do site, com os metadados de cada uma.
@@ -34,6 +35,12 @@ export type Route = {
   ogLinhas?: readonly [string, string]
   /** A linha de apoio da imagem, abaixo do título. */
   ogNota?: string
+  /**
+   * `guia` marca as páginas que moram em /guias. Elas ficam fora do menu e da
+   * lista do rodapé, que com mais de vinte itens deixariam de ser navegação, e
+   * são alcançadas pela página /guias e pelos links entre os textos.
+   */
+  grupo?: 'guia'
 }
 
 export const ROUTES: Route[] = [
@@ -113,13 +120,37 @@ export const ROUTES: Route[] = [
     ogNota: 'O que o banco analisa além da restrição',
   },
   {
+    path: '/guias',
+    label: 'Guias',
+    title: 'Guias de crédito: nome sujo, score, Bacen e financiamento',
+    description:
+      'Guias da Delamayer sobre limpar o nome, score e rating de crédito bancário, Banco Central, financiamento e crédito para empresas. Resposta direta e com fonte.',
+    ogLinhas: ['Guias de crédito,', 'com resposta direta.'],
+    ogNota: 'Nome sujo · Score e rating · Bacen · Financiamento',
+  },
+  {
     path: '/politica-de-privacidade',
     label: 'Privacidade',
     title: 'Política de privacidade · Delamayer Soluções Financeiras',
     description:
       'Como a Delamayer trata os dados deste site: o que o formulário coleta, o que fica da navegação, por quanto tempo e como exercer seus direitos pela LGPD.',
   },
+  // Os guias vêm do índice (guias/indice.ts), que é a fonte deles.
+  ...GUIAS.map(
+    (g): Route => ({
+      path: g.path,
+      label: g.label,
+      title: g.title,
+      description: g.description,
+      ogLinhas: g.ogLinhas,
+      ogNota: g.ogNota,
+      grupo: 'guia',
+    }),
+  ),
 ]
+
+/** As rotas do menu e do rodapé: tudo menos os guias, que moram em /guias. */
+export const ROTAS_PRINCIPAIS: Route[] = ROUTES.filter((r) => !r.grupo)
 
 /**
  * Rota usada quando o endereço não existe.

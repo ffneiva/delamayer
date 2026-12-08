@@ -2,7 +2,7 @@ import { useAno } from '@/hooks/useRelogio'
 import { registrarConversaoWhatsApp } from '@/lib/analytics'
 import { BUSINESS, SCHEDULE_SUMMARY, SERVICES } from '@/lib/business'
 import { linkWhatsApp } from '@/lib/diagnostico'
-import { ROUTES } from '@/lib/routes'
+import { ROTAS_PRINCIPAIS } from '@/lib/routes'
 import { Logo } from './Logo'
 
 /**
@@ -50,7 +50,7 @@ export function Footer({ onNavigate, onSection }: Props) {
           <nav aria-label="Páginas">
             <h2 className="label-mono mb-5">Páginas</h2>
             <ul className="space-y-3 text-sm">
-              {ROUTES.map((rota) => (
+              {ROTAS_PRINCIPAIS.map((rota) => (
                 <li key={rota.path}>
                   <a
                     href={rota.path}
@@ -138,7 +138,7 @@ export function Footer({ onNavigate, onSection }: Props) {
               {BUSINESS.address.state}.
             </p>
             <p>
-              Feito por{' '}
+              Desenvolvido por{' '}
               <a
                 href="https://ffneiva.com.br"
                 target="_blank"

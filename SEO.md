@@ -13,15 +13,17 @@ Num site de assessoria de crédito vale uma regra a mais: o Google trata finanç
 
 **Páginas e metadados**
 - Uma página por pergunta que as pessoas fazem: `/limpar-nome`, `/nome-sujo`, `/bacen`, `/rating`, `/imovel`, além de `/diagnostico` e `/formulario`.
+- 22 guias em `/guias` (dezembro de 2026), escolhidos pela pesquisa em `docs/PESQUISA-CONTEUDO.md`: limpa nome judicial, negociar ou Justiça, custo, confiança, prescrição, negativação indevida, protesto, dívidas que sujam o nome, birôs, score, Cadastro Positivo, rating, prejuízo no SCR, CCF, crédito negado, Minha Casa Minha Vida, carro, renda, CNPJ, MEI, assessoria de crédito e Goiânia. Cada um abre com a resposta direta, aprofunda, lista as fontes e termina no WhatsApp com a mensagem do assunto. Os links correm nos dois sentidos: guia para guia, guia para página antiga e página antiga para guia ("Para ir mais fundo").
 - Título com até 60 caracteres e description com até 160 em todas as rotas (antes, as descriptions tinham de 180 a 222 e o Google cortava no meio da frase).
 - `og:description` e `twitter:description` próprios de cada rota (antes, todas as rotas compartilhavam a description da home no WhatsApp).
 - Imagem de compartilhamento própria por rota (`public/og-*.png`), canonical, robots com prévia grande.
 
 **Entidade (dados estruturados JSON-LD, `src/lib/seo.ts`)**
 - Um `@graph` por página com `@id` estáveis: o negócio (`/#negocio`, FinancialService com CNPJ, endereço, coordenadas, horário, mapa, Instagram e catálogo de serviços), o site (`/#site`), a página (`#pagina`), a trilha (`#trilha`), as perguntas (`#faq`) e a matéria da TV (`#materia`).
+- Nos guias, também `Article` (`#artigo`), com o negócio como autor e editor e as fontes do guia em `citation`, e a trilha passa por `/guias`. A página `/guias` é `CollectionPage` com a lista dos guias.
 
 **Para buscadores de IA**
-- `llms.txt`: o resumo do negócio e dos limites do serviço.
+- `llms.txt`: o resumo do negócio e dos limites do serviço, e a resposta direta de cada guia.
 - `llms-full.txt`: o texto completo de todas as páginas, gerado pelo pré-render a cada build.
 
 **Indexação**
@@ -40,6 +42,8 @@ bash ../_infra-sites/indexnow-delamayer.sh      # depois do deploy, com o site n
 ```
 
 Página nova: entra em `src/lib/routes.ts` (título até 60, description até 160), o conteúdo em `src/lib/business.ts` e, se tiver perguntas, o `FAQPage` em `src/lib/seo.ts`. O pré-render, o sitemap, o `llms.txt` e o `llms-full.txt` acompanham sozinhos.
+
+Guia novo: a entrada em `src/lib/guias/indice.ts` (vira rota sozinha), o texto em `src/lib/guias/conteudo/<rota>.ts` e a rota nas duas listas, `carregar.ts` e `todos.ts`. Depois `npm run brand` para a arte de compartilhamento. O teste `tests/unit/guias.test.ts` confere que as três listas batem, que todo link interno existe, que o JSON-LD declara as perguntas da página e que o texto não traz promessa proibida, travessão nem "hoje".
 
 ## O que só vocês podem fazer
 
@@ -63,14 +67,11 @@ Lista viva: marque `[x]` quando fizer. Em ordem de impacto.
 
 ### Ideias de páginas novas (precisam de revisão de quem responde pelo conteúdo)
 
-- Limpa nome para empresa (CNPJ negativado), separado do CPF.
-- Protesto em cartório: o que é e como sair.
-- Prescrição de dívida: o que acontece depois de cinco anos.
-
-Ficaram só como ideia porque são temas jurídicos: o texto precisa ser revisado por quem responde pelos contratos antes de ir ao ar.
+As três ideias desta lista (CNPJ negativado, protesto em cartório e prescrição de dívida) viraram guias em dezembro de 2026. Como são temas jurídicos, os trechos de interpretação estão listados no fim de `docs/PESQUISA-CONTEUDO.md` para revisão de quem responde pelos contratos. As próximas ideias estão no mesmo arquivo.
 
 ### Já feito
 
 - [x] Pré-render do conteúdo de todas as rotas, hidratação sem divergência (22/10/2026).
 - [x] Títulos e descriptions no tamanho do Google; descriptions de compartilhamento por rota (22/10/2026).
 - [x] `llms-full.txt`, IndexNow e validação de SEO no build (22/10/2026).
+- [x] 22 guias em `/guias`, com Article, FAQPage, fontes e links nos dois sentidos (07/12/2026).

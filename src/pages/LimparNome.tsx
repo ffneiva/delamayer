@@ -1,6 +1,8 @@
 import { Cartoes, ChamadaFinal, LinkDoTexto, Resposta, TituloDeSecao } from '@/components/Guia'
+import { LeiaTambem } from '@/components/LeiaTambem'
 import { PageHero } from '@/components/PageHero'
 import { BUSINESS, perguntasDa } from '@/lib/business'
+import { LEITURAS_DAS_PAGINAS } from '@/lib/guias/indice'
 import { Faq } from '@/sections/Faq'
 
 /**
@@ -144,6 +146,11 @@ export function LimparNome({ onNavigate }: { onNavigate: (path: string) => void 
         etiqueta="Dúvidas"
         titulo="Sobre limpar o nome,"
         complemento="sem rodeio."
+      />
+
+      <LeiaTambem
+        caminhos={[...LEITURAS_DAS_PAGINAS['/limpar-nome']]}
+        titulo="Para ir mais fundo"
       />
 
       <ChamadaFinal

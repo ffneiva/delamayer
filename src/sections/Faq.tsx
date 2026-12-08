@@ -30,7 +30,8 @@ export function Faq({
   itens?: FaqItem[]
   titulo?: string
   complemento?: string
-  etiqueta?: string
+  /** `null` tira a etiqueta (os guias não usam rótulo acima do título). */
+  etiqueta?: string | null
 }) {
   const [aberto, setAberto] = useState<string | null>(itens[0]?.id ?? null)
 
@@ -39,7 +40,11 @@ export function Faq({
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <SectionHeading etiqueta={etiqueta} titulo={titulo} complemento={complemento} />
+            <SectionHeading
+              etiqueta={etiqueta ?? undefined}
+              titulo={titulo}
+              complemento={complemento}
+            />
           </div>
 
           <ul className="divide-y divide-edge border-y border-edge">

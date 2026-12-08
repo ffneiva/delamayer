@@ -1,10 +1,12 @@
 import { BotaoWhatsApp, ButtonLink } from '@/components/Button'
+import { LeiaTambem } from '@/components/LeiaTambem'
 import { PageHero } from '@/components/PageHero'
 import { RatingDial } from '@/components/RatingDial'
 import { Reveal } from '@/components/Reveal'
 import { TabelaComparativa } from '@/components/TabelaComparativa'
 import { BUSINESS, perguntasDa, RATING_ESCALA } from '@/lib/business'
 import { linkWhatsApp } from '@/lib/diagnostico'
+import { LEITURAS_DAS_PAGINAS } from '@/lib/guias/indice'
 import { Faq } from '@/sections/Faq'
 import { Midia } from '@/sections/Midia'
 
@@ -171,6 +173,8 @@ export function Rating({ onNavigate }: { onNavigate: (path: string) => void }) {
       />
 
       {/* ── CTA ──────────────────────────────────────────────────────────── */}
+      <LeiaTambem caminhos={[...LEITURAS_DAS_PAGINAS['/rating']]} titulo="Para ir mais fundo" />
+
       <section className="pb-28 md:pb-36">
         <div className="container-x">
           <Reveal>

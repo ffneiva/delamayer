@@ -1,6 +1,9 @@
-import { BUSINESS, type FAQ, KEYWORDS, MIDIA, perguntasDa, SERVICES } from './business.ts'
+import { BUSINESS, KEYWORDS, MIDIA, perguntasDa, SERVICES } from './business.ts'
+import { GUIAS, guiaDe } from './guias/indice.ts'
+import { textoPuro } from './guias/texto.ts'
+import { CONTEUDOS } from './guias/todos.ts'
 import { openingHoursSpec } from './hours.ts'
-import { canonicalFor, ROUTES, routeFor } from './routes.ts'
+import { canonicalFor, ogUrlDe, ROUTES, routeFor } from './routes.ts'
 
 /**
  * JSON-LD para o Google entender que isto é uma assessoria de crédito com
@@ -20,7 +23,7 @@ import { canonicalFor, ROUTES, routeFor } from './routes.ts'
 const ID_NEGOCIO = `${BUSINESS.url}/#negocio`
 const ID_SITE = `${BUSINESS.url}/#site`
 
-function faqNode(id: string, itens: typeof FAQ) {
+function faqNode(id: string, itens: { q: string; a: string }[]) {
   return {
     '@type': 'FAQPage',
     '@id': id,
@@ -66,14 +69,52 @@ function videoNode(caminho: string) {
 
 function trilha(caminho: string) {
   const rota = routeFor(caminho)
+  // Os guias moram em /guias, e a trilha diz isso: é a mesma que a página mostra.
+  const passos = [
+    { name: 'Início', item: `${BUSINESS.url}/` },
+    ...(rota.grupo === 'guia' ? [{ name: 'Guias', item: `${BUSINESS.url}/guias` }] : []),
+    { name: rota.label, item: canonicalFor(rota) },
+  ]
   return {
     '@type': 'BreadcrumbList',
     '@id': `${canonicalFor(rota)}#trilha`,
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Início', item: `${BUSINESS.url}/` },
-      { '@type': 'ListItem', position: 2, name: rota.label, item: canonicalFor(rota) },
-    ],
+    itemListElement: passos.map((passo, i) => ({ '@type': 'ListItem', position: i + 1, ...passo })),
   }
+}
+
+/**
+ * Os nós de um guia: trilha, página, artigo e as perguntas que ele mostra.
+ *
+ * O `Article` tem como autor e editor o próprio negócio, e cita as fontes do
+ * guia (`citation`): num assunto de dinheiro, o Google e os assistentes de IA
+ * pesam quem escreve e em que se apoia. Não declara data: a data que importa,
+ * a da última alteração, já vai no sitemap, vinda do git.
+ */
+function nosDoGuia(caminho: string) {
+  const guia = guiaDe(caminho)
+  const conteudo = CONTEUDOS[caminho]
+  if (!guia || !conteudo) return null
+  const rota = routeFor(caminho)
+  const url = canonicalFor(rota)
+  return [
+    trilha(caminho),
+    paginaNode(caminho, guia.sobre),
+    {
+      '@type': 'Article',
+      '@id': `${url}#artigo`,
+      headline: rota.title.split(' · ')[0],
+      description: rota.description,
+      abstract: conteudo.resposta.map(textoPuro).join(' '),
+      inLanguage: 'pt-BR',
+      image: ogUrlDe(rota),
+      mainEntityOfPage: { '@id': `${url}#pagina` },
+      author: { '@id': ID_NEGOCIO },
+      publisher: { '@id': ID_NEGOCIO },
+      about: { '@type': 'Thing', name: guia.sobre },
+      citation: conteudo.fontes.map((f) => ({ '@type': 'CreativeWork', name: f.nome, url: f.url })),
+    },
+    faqNode(`${url}#faq`, conteudo.perguntas),
+  ]
 }
 
 function paginaNode(caminho: string, sobre?: string) {
@@ -109,13 +150,13 @@ function nosDaRota(caminho: string) {
   }
 
   // As páginas-guia: cada uma declara as perguntas que mostra, e só elas.
-  const GUIAS = {
+  const ANTIGAS = {
     '/limpar-nome': ['limpar', 'Como limpar o nome no Serasa e no SPC'],
     '/nome-sujo': ['consulta', 'Consulta de CPF e CNPJ negativado'],
     '/bacen': ['bacen', 'SCR e Registrato do Banco Central'],
   } as const
-  if (rota.path in GUIAS) {
-    const [pagina, sobre] = GUIAS[rota.path as keyof typeof GUIAS]
+  if (rota.path in ANTIGAS) {
+    const [pagina, sobre] = ANTIGAS[rota.path as keyof typeof ANTIGAS]
     return [
       trilha(caminho),
       paginaNode(caminho, sobre),
@@ -139,6 +180,28 @@ function nosDaRota(caminho: string) {
       trilha(caminho),
       paginaNode(caminho, 'Financiamento imobiliário e análise de crédito'),
       faqNode(`${canonicalFor(rota)}#faq`, perguntas),
+    ]
+  }
+
+  const doGuia = nosDoGuia(rota.path)
+  if (doGuia) return doGuia
+
+  if (rota.path === '/guias') {
+    return [
+      trilha(caminho),
+      {
+        ...paginaNode(caminho, 'Guias sobre crédito, nome sujo, score e financiamento'),
+        '@type': 'CollectionPage',
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: GUIAS.map((g, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: g.title.split(' · ')[0],
+            url: `${BUSINESS.url}${g.path}`,
+          })),
+        },
+      },
     ]
   }
 
@@ -340,6 +403,22 @@ export function buildLlmsTxt(): string {
       ditas.add(f.id)
       linhas.push(`**${f.q}**`, f.a, '')
     }
+  }
+
+  linhas.push(
+    '## Guias: a resposta direta de cada um',
+    '',
+    `O índice completo está em ${BUSINESS.url}/guias. O texto inteiro de cada guia está no llms-full.txt.`,
+    '',
+  )
+  for (const guia of GUIAS) {
+    const conteudo = CONTEUDOS[guia.path]
+    if (!conteudo) continue
+    linhas.push(
+      `### ${guia.pergunta} (${BUSINESS.url}${guia.path})`,
+      '',
+      ...conteudo.resposta.flatMap((p) => [textoPuro(p), '']),
+    )
   }
 
   return linhas.join('\n')

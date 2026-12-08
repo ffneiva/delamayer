@@ -98,7 +98,7 @@ try {
     // Recarrega o módulo a cada rota: o estado de módulo não pode vazar de uma página para outra.
     vite.moduleGraph.invalidateAll()
     const { renderizar } = await vite.ssrLoadModule('/src/prerender.tsx')
-    const corpo = renderizar()
+    const corpo = await renderizar()
     const html = readFileSync(destino, 'utf8')
     if (!html.includes('<div id="root"></div>')) {
       console.error(`prerender: #root vazio não achado em ${arquivo}`)

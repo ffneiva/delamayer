@@ -1,6 +1,8 @@
 import { Cartoes, ChamadaFinal, LinkDoTexto, Resposta, TituloDeSecao } from '@/components/Guia'
+import { LeiaTambem } from '@/components/LeiaTambem'
 import { PageHero } from '@/components/PageHero'
 import { BUSINESS, perguntasDa } from '@/lib/business'
+import { LEITURAS_DAS_PAGINAS } from '@/lib/guias/indice'
 import { Faq } from '@/sections/Faq'
 
 /**
@@ -157,6 +159,8 @@ export function NomeSujo({ onNavigate }: { onNavigate: (path: string) => void })
         titulo="Sobre nome sujo,"
         complemento="na prática."
       />
+
+      <LeiaTambem caminhos={[...LEITURAS_DAS_PAGINAS['/nome-sujo']]} titulo="Para ir mais fundo" />
 
       <ChamadaFinal
         titulo="Prefere tudo num lugar só?"

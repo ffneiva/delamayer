@@ -1,8 +1,10 @@
 import { BotaoWhatsApp, ButtonLink } from '@/components/Button'
+import { LeiaTambem } from '@/components/LeiaTambem'
 import { PageHero } from '@/components/PageHero'
 import { Reveal } from '@/components/Reveal'
 import { BUSINESS, perguntasDa } from '@/lib/business'
 import { linkWhatsApp } from '@/lib/diagnostico'
+import { LEITURAS_DAS_PAGINAS } from '@/lib/guias/indice'
 import { Faq } from '@/sections/Faq'
 
 /**
@@ -170,6 +172,8 @@ export function Imovel({ onNavigate }: { onNavigate: (path: string) => void }) {
         titulo="Sobre financiamento,"
         complemento="direto."
       />
+
+      <LeiaTambem caminhos={[...LEITURAS_DAS_PAGINAS['/imovel']]} titulo="Para ir mais fundo" />
 
       <section className="pb-28 md:pb-36">
         <div className="container-x">

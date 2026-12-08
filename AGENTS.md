@@ -72,6 +72,7 @@ quê.
 src/lib/business.ts    ← TODO o conteúdo do site. Texto, preço, horário, FAQ.
 src/lib/routes.ts      ← as rotas e seus metadados (title, description)
 src/lib/seo.ts         ← JSON-LD e llms.txt, derivados de business.ts
+src/lib/guias/         ← os guias de /guias: índice, texto de cada um e carregador
 src/lib/diagnostico.ts ← a única lógica de negócio. Testada exaustivamente.
 src/lib/mark.ts        ← a geometria do monograma (favicon + SVG + 3D)
 src/lib/hours.ts       ← "aberto agora" no fuso de Goiânia
@@ -87,6 +88,13 @@ tests/e2e/             ← Playwright, contra o build de produção
 `business.ts`. É de lá que saem, ao mesmo tempo, a página, o JSON-LD que o
 Google indexa e o `llms.txt` — e é isso que impede o site de dizer uma coisa na
 tela e outra no dado estruturado.
+
+**A exceção de arquivo, não de regra: os guias.** O texto deles também é dado
+em `lib`, mas em `src/lib/guias/conteudo/`, um arquivo por guia, carregado sob
+demanda. Somados, eles têm mais texto que o resto do site; dentro do
+`business.ts` estourariam o orçamento do caminho crítico (seção 6). O
+`indice.ts` explica o desenho, e `tests/unit/guias.test.ts` aplica a eles as
+mesmas palavras proibidas da seção 4.
 
 ---
 
