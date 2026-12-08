@@ -138,7 +138,7 @@ export function Footer({ onNavigate, onSection }: Props) {
               {BUSINESS.address.state}.
             </p>
             <p>
-              Feito por{' '}
+              Desenvolvido por{' '}
               <a
                 href="https://ffneiva.com.br"
                 target="_blank"
